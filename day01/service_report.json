@@ -1,0 +1,37 @@
+[
+  {
+    "ticket_id": "S001",
+    "staff": "小王",
+    "response_min": 3,
+    "score": 5,
+    "level": "优秀服务"
+  },
+  {
+    "ticket_id": "S002",
+    "staff": "小李",
+    "response_min": 20,
+    "score": 2,
+    "level": "差评预警"
+  },
+  {
+    "ticket_id": "S003",
+    "staff": "小张",
+    "response_min": 8,
+    "score": 4,
+    "level": "合格"
+  },
+  {
+    "ticket_id": "S004",
+    "staff": "小王",
+    "response_min": 18,
+    "score": 4,
+    "level": "超时预警"
+  },
+  {
+    "ticket_id": "S005",
+    "staff": "小李",
+    "response_min": 5,
+    "score": 1,
+    "level": "差评预警"
+  }
+]

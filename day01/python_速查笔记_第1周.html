@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python 第 1 周核心速查笔记（Day 1 - Day 6）</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #7c3aed;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --code-bg: #1e1e2e;
+      --code-header: #181825;
+      --code-text: #cdd6f4;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --sidebar-w: 270px;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #162032;
+      --border: #334155;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --primary-border: rgba(96, 165, 250, 0.35);
+      --accent: #a78bfa;
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.13);
+      --success-border: rgba(52, 211, 153, 0.35);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.13);
+      --warn-border: rgba(251, 191, 36, 0.35);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --code-bg: #0b1120;
+      --code-header: #060a14;
+      --code-text: #e2e8f0;
+      --shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      display: flex;
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* 侧边栏 */
+    .sidebar {
+      width: var(--sidebar-w);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 30px 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 15px;
+      display: none;
+      padding: 2px 4px;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      margin: 4px 0 6px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .nav-link:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    .sidebar-tip {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* 主内容区 */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 28px 36px 64px;
+      max-width: 1080px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      font-size: 14px;
+      opacity: 0.92;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 28px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 30秒必背口诀 4 格 */
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .cheat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .cheat-card.warn { border-top-color: var(--warn); }
+    .cheat-card.success { border-top-color: var(--success); }
+    .cheat-card.danger { border-top-color: var(--danger); }
+
+    .cheat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .cheat-main {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .cheat-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Day 卡片 */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .scene-tag {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .sub-heading {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .points-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .points-list li {
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .points-list li::before {
+      content: "•";
+      color: var(--primary);
+      font-weight: 900;
+      position: absolute;
+      left: 2px;
+    }
+
+    .hl {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+    }
+
+    /* 醒目提醒框 */
+    .callout {
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin: 14px 0;
+      font-size: 13.5px;
+      border-left: 4px solid var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .callout.danger {
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .callout.info {
+      border-left-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* 对比表 */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13.5px;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+    }
+
+    .compare-table th {
+      background: var(--surface-soft);
+      font-weight: 700;
+    }
+
+    /* JSON 双栏公式卡 */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    .formula-box {
+      border: 1px solid var(--primary-border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .formula-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .formula-notes {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* 代码块 */
+    .code-wrap {
+      margin-top: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #2b2f44;
+      background: var(--code-bg);
+    }
+
+    .code-bar {
+      background: var(--code-header);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover {
+      background: rgba(96, 165, 250, 0.25);
+      border-color: #60a5fa;
+    }
+
+    .copy-btn.copied {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #34d399;
+      color: #6ee7b7;
+    }
+
+    pre {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: Consolas, "JetBrains Mono", "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--code-text);
+    }
+
+    /* 轻量代码高亮 */
+    .kw { color: #cba6f7; font-weight: 600; }
+    .fn { color: #89b4fa; }
+    .st { color: #a6e3a1; }
+    .nu { color: #fab387; }
+    .cm { color: #6c7086; font-style: italic; }
+
+    /* 运行输出预览 */
+    .output-box {
+      margin-top: 10px;
+      border-radius: 10px;
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      padding: 10px 14px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .output-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--success);
+      margin-bottom: 4px;
+      display: block;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* 报错诊病区 */
+    .error-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .error-card {
+      background: var(--surface);
+      border: 1px solid var(--danger-border);
+      border-left: 5px solid var(--danger);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .error-name {
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--danger);
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+
+    .error-row {
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    /* 规范 3 习惯 */
+    .habit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .habit-card {
+      background: var(--surface);
+      border: 1px solid var(--success-border);
+      border-left: 5px solid var(--success);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+    }
+
+    .habit-card strong {
+      display: block;
+      font-size: 14.5px;
+      margin-bottom: 6px;
+      color: var(--success);
+    }
+
+    /* 查询过的问题专栏 */
+    .qa-group-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 18px 0 10px;
+      padding-left: 10px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .qa-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .qa-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .qa-num {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .qa-date {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .qa-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .qa-row {
+      font-size: 13.5px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--text-muted);
+      margin-top: 20px;
+    }
+
+    .hidden-by-search {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        position: static;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .main {
+        margin-left: 0;
+        padding: 18px 16px 48px;
+      }
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .sidebar-tip {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div>
+        <div class="brand-title">Python 第 1 周速查</div>
+        <div class="brand-sub">智能售后服务 Agent 路线</div>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button">🌙 夜间</button>
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="搜索关键词：如 json、for、报错..."
+      />
+      <button class="search-clear" id="searchClear" type="button" title="清空">×</button>
+    </div>
+
+    <div>
+      <div class="nav-group-label">快速导航</div>
+      <ul class="nav-list" id="navList">
+        <li><a class="nav-link active" href="#cheats">⚡ 30秒必背口诀 <span class="nav-tag">4条</span></a></li>
+        <li><a class="nav-link" href="#day1">Day 1 变量与打印 <span class="nav-tag">基础</span></a></li>
+        <li><a class="nav-link" href="#day2">Day 2 输入与 if 判断 <span class="nav-tag">分支</span></a></li>
+        <li><a class="nav-link" href="#day3">Day 3 列表与 for 循环 <span class="nav-tag">批量</span></a></li>
+        <li><a class="nav-link" href="#day4">Day 4 字典与列表套字典 <span class="nav-tag">核心</span></a></li>
+        <li><a class="nav-link" href="#day5">Day 5 函数与 return <span class="nav-tag">工具</span></a></li>
+        <li><a class="nav-link" href="#day6">Day 6 异常与 JSON 读写 <span class="nav-tag">公式</span></a></li>
+        <li><a class="nav-link" href="#errors">🩺 高频报错速查 <span class="nav-tag">4个</span></a></li>
+        <li><a class="nav-link" href="#habits">✨ 代码规范 3 习惯 <span class="nav-tag">规范</span></a></li>
+        <li><a class="nav-link" href="#queried-questions">❓ 查询过的问题 <span class="nav-tag">11条</span></a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-tip">
+      <strong>复习 / 小测规则：</strong><br />
+      忘掉长拼写随时看本页固定公式；只自己思考「用哪个循环、怎么写条件判断」。
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <h1>Python 第 1 周核心知识点与售后用例</h1>
+      <p>只保留撬动 80% 实战的核心 20% 内容 · 每个知识点附带「企业智能售后服务」真实用例 · 支持离线查看与一键复制</p>
+    </header>
+
+    <!-- 30秒必背口诀 -->
+    <section id="cheats" class="searchable-block">
+      <h2 class="section-title">⚡ 30 秒高频必背口诀（先看这 4 张）</h2>
+      <div class="cheat-grid">
+        <div class="cheat-card">
+          <div class="cheat-label">口诀 1 · JSON 文件公式</div>
+          <div class="cheat-main">写 = "w" + dump<br />读 = "r" + load</div>
+          <div class="cheat-desc">中文防乱码加 <code>ensure_ascii=False</code></div>
+        </div>
+        <div class="cheat-card danger">
+          <div class="cheat-label">口诀 2 · 列表 vs 字典</div>
+          <div class="cheat-main">orders 是列表<br />order 才是字典</div>
+          <div class="cheat-desc">循环里取字段千万别多打一个 s！</div>
+        </div>
+        <div class="cheat-card success">
+          <div class="cheat-label">口诀 3 · 函数结果去向</div>
+          <div class="cheat-main">程序继续用 → return<br />屏幕给人看 → print</div>
+          <div class="cheat-desc">工具函数必须 return，不能只 print</div>
+        </div>
+        <div class="cheat-card warn">
+          <div class="cheat-label">口诀 4 · 容易手滑的符号</div>
+          <div class="cheat-main">赋值用 =<br />判断相等用 ==</div>
+          <div class="cheat-desc"><code>if / for / def</code> 行尾必加英文冒号 <code>:</code></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Day 1 -->
+    <section id="day1" class="card searchable-block">
+      <div class="card-header">
+        <span class="day-badge">DAY 1</span>
+        <h2 class="card-title">变量、数据类型、计算与 f-string 打印</h2>
+        <span class="scene-tag">售后用例：计算实付与应退金额</span>
+      </div>
+
+      <div class="sub-heading">📌 核心 20% 重点</div>
+      <ul class="points-list">
+        <li><span class="hl">变量 = 值</span>：把数据装进盒子里，方便后面重复算。</li>
+        <li>3 种最常用类型：整数 <span class="hl">int</span>（<code>299</code>）、小数 <span class="hl">float</span>（<code>19.9</code>）、文字字符串 <span class="hl">str</span>（必须加英文引号 <code>"蓝牙耳机"</code>）。</li>
+        <li><span class="hl">print(f"文字{变量}")</span>：引号前写 <code>f</code>，大括号 <code>{}</code> 里直接填变量或算式，拼输出最顺手。</li>
+      </ul>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span>day01_calc.py</span>
+          <button class="copy-btn" type="button">复制代码</button>
+        </div>
+        <pre><code>order_id = <span class="st">"ORD20261212001"</span>
+product_name = <span class="st">"蓝牙耳机"</span>
+price = <span class="nu">299</span>
+coupon = <span class="nu">30</span>
+shipping_fee = <span class="nu">12</span>
+packaging_fee = <span class="nu">5</span>
+
+total_paid = price - coupon + shipping_fee
+refund_amount = total_paid - shipping_fee - packaging_fee
+
+<span class="fn">print</span>(<span class="st">f"订单 {order_id}（{product_name}）实付：{total_paid} 元"</span>)
+<span class="fn">print</span>(<span class="st">f"审核通过，扣除运费和包装费后应退：{refund_amount} 元"</span>)</code></pre>
+      </div>
+      <div class="output-box">
+        <span class="output-label">▶ 预期运行输出</span>
+        订单 ORD20261212001（蓝牙耳机）实付：281 元<br />
+        审核通过，扣除运费和包装费后应退：264 元
+      </div>
+    </section>
+
+    <!-- Day 2 -->
+    <section id="day2" class="card searchable-block">
+      <div class="card-header">
+        <span class="day-badge">DAY 2</span>
+        <h2 class="card-title">用户输入 input()、类型转换与 if / elif / else</h2>
+        <span class="scene-tag">售后用例：4 层售后金额与天数初审</span>
+      </div>
+
+      <div class="sub-heading">📌 核心 20% 重点</div>
+      <ul class="points-list">
+        <li><span class="hl">input()</span> 读进来的永远是文字，比大小前必须套 <span class="hl">int(...)</span> 或 <span class="hl">float(...)</span> 转成数字。</li>
+        <li>比较与组合：<code>&gt;</code>、<code>&gt;=</code>、<code>&lt;=</code>、<span class="hl">==</span>（判断相等）、<code>!=</code>（不等于）、<span class="hl">and</span>（并且）、<span class="hl">or</span>（或者）。</li>
+        <li>行尾必须有英文冒号 <span class="hl">:</span>，下一行必须按 1 次 Tab 缩进（4 个空格）。</li>
+      </ul>
+
+      <div class="callout">
+        <span class="callout-title">⚠️ 分支顺序避坑</span>
+        写规则时永远把<strong>“直接驳回 / 风控红线”写在最前面</strong>（例如先判断 <code>days &gt; 15</code>），防止后面宽泛条件把该拦截的订单误放行。
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span>day02_if.py</span>
+          <button class="copy-btn" type="button">复制代码</button>
+        </div>
+        <pre><code>amount = <span class="fn">float</span>(<span class="fn">input</span>(<span class="st">"请输入订单金额："</span>))
+days = <span class="fn">int</span>(<span class="fn">input</span>(<span class="st">"请输入已签收天数："</span>))
+is_vip = <span class="fn">input</span>(<span class="st">"是否是 VIP 用户（输入 y 或 n）："</span>)
+
+<span class="kw">if</span> days &gt; <span class="nu">15</span>:
+    <span class="fn">print</span>(<span class="st">"审核结果：已超 15 天售后期限，自动驳回。"</span>)
+<span class="kw">elif</span> days &lt;= <span class="nu">7</span> <span class="kw">and</span> amount &lt;= <span class="nu">100</span>:
+    <span class="fn">print</span>(<span class="st">"审核结果：符合标准，系统自动同意退款！"</span>)
+<span class="kw">elif</span> days &lt;= <span class="nu">7</span> <span class="kw">and</span> amount &lt;= <span class="nu">300</span> <span class="kw">and</span> is_vip == <span class="st">"y"</span>:
+    <span class="fn">print</span>(<span class="st">"审核结果：VIP 专属通道，系统自动同意退款！"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"审核结果：触发人工风控，已转人工客服审批。"</span>)</code></pre>
+      </div>
+      <div class="output-box">
+        <span class="output-label">▶ 预期运行输出（输入 250 / 3 / y）</span>
+        审核结果：VIP 专属通道，系统自动同意退款！
+      </div>
+    </section>
+
+    <!-- Day 3 -->
+    <section id="day3" class="card searchable-block">
+      <div class="card-header">
+        <span class="day-badge">DAY 3</span>
+        <h2 class="card-title">列表 list 与 for 循环</h2>
+        <span class="scene-tag">售后用例：批量扫描金额并分流统计</span>
+      </div>
+
+      <div class="sub-heading">📌 核心 20% 重点</div>
+      <ul class="points-list">
+        <li>列表用英文中括号 <span class="hl">[ ]</span> 装一堆同类型数据。</li>
+        <li><span class="hl">len(列表)</span> 看共有几条；<span class="hl">列表.append(新值)</span> 往空列表里追加一条数据。</li>
+        <li><span class="hl">for x in 列表:</span> 逐条拿出元素处理；统计总额时，循环外先设 <span class="hl">total = 0</span>，循环内写 <span class="hl">total += x</span>。</li>
+      </ul>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span>day03_loop.py</span>
+          <button class="copy-btn" type="button">复制代码</button>
+        </div>
+        <pre><code>amounts = [<span class="nu">49</span>, <span class="nu">120</span>, <span class="nu">88</span>, <span class="nu">350</span>, <span class="nu">19.9</span>, <span class="nu">260</span>]
+auto_pass = []
+manual_review = []
+manual_total = <span class="nu">0</span>
+
+<span class="kw">for</span> amount <span class="kw">in</span> amounts:
+    <span class="kw">if</span> amount &lt;= <span class="nu">100</span>:
+        auto_pass.<span class="fn">append</span>(amount)
+    <span class="kw">else</span>:
+        manual_review.<span class="fn">append</span>(amount)
+        manual_total += amount
+
+<span class="fn">print</span>(<span class="st">f"自动通过（{len(auto_pass)} 笔）：{auto_pass}"</span>)
+<span class="fn">print</span>(<span class="st">f"人工复核（{len(manual_review)} 笔）：{manual_review}"</span>)
+<span class="fn">print</span>(<span class="st">f"人工复核总金额：{manual_total} 元"</span>)</code></pre>
+      </div>
+      <div class="output-box">
+        <span class="output-label">▶ 预期运行输出</span>
+        自动通过（3 笔）：[49, 88, 19.9]<br />
+        人工复核（3 笔）：[120, 350, 260]<br />
+        人工复核总金额：730 元
+      </div>
+    </section>
+
+    <!-- Day 4 -->
+    <section id="day4" class="card searchable-block">
+      <div class="card-header">
+        <span class="day-badge">DAY 4</span>
+        <h2 class="card-title">字典 dict 与「列表套字典」</h2>
+        <span class="scene-tag">售后用例：批量审核订单并更新状态</span>
+      </div>
+
+      <div class="sub-heading">📌 核心 20% 重点</div>
+      <ul class="points-list">
+        <li>字典用英文花括号 <span class="hl">{ }</span> 表示一对对 <code>"键": 值</code>，数据库查出来的一行记录、API 返回结果 99% 都是这种格式。</li>
+        <li>读取：<span class="hl">order["amount"]</span>；修改/新增：<span class="hl">order["status"] = "已驳回"</span>（键存在就覆盖，不存在就自动新增）。</li>
+        <li>引号防冲突技巧：外层 <code>f"..."</code> 用双引号时，里面写单引号 <span class="hl">order['order_id']</span>。</li>
+      </ul>
+
+      <div class="callout danger">
+        <span class="callout-title">🚨 最高频踩坑警报：orders vs order</span>
+        <code>for order in orders:</code> 里，<strong>orders（带 s）是整张列表</strong>，<strong>order（不带 s）才是当前那一个字典</strong>！<br />
+        ✅ 正确：<code>order["order_id"]</code> &nbsp;&nbsp;|&nbsp;&nbsp; ❌ 报错：<code>orders["order_id"]</code>（会立刻触发 <code>TypeError: list indices must be integers...</code>）
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span>day04_dict.py</span>
+          <button class="copy-btn" type="button">复制代码</button>
+        </div>
+        <pre><code>orders = [
+    {<span class="st">"order_id"</span>: <span class="st">"ORD001"</span>, <span class="st">"amount"</span>: <span class="nu">59</span>, <span class="st">"days"</span>: <span class="nu">2</span>, <span class="st">"status"</span>: <span class="st">"申请退款"</span>},
+    {<span class="st">"order_id"</span>: <span class="st">"ORD002"</span>, <span class="st">"amount"</span>: <span class="nu">299</span>, <span class="st">"days"</span>: <span class="nu">4</span>, <span class="st">"status"</span>: <span class="st">"申请退款"</span>},
+    {<span class="st">"order_id"</span>: <span class="st">"ORD003"</span>, <span class="st">"amount"</span>: <span class="nu">45</span>, <span class="st">"days"</span>: <span class="nu">20</span>, <span class="st">"status"</span>: <span class="st">"申请退款"</span>},
+]
+
+<span class="kw">for</span> order <span class="kw">in</span> orders:
+    <span class="kw">if</span> order[<span class="st">"days"</span>] &gt; <span class="nu">15</span>:
+        order[<span class="st">"status"</span>] = <span class="st">"已驳回"</span>
+    <span class="kw">elif</span> order[<span class="st">"days"</span>] &lt;= <span class="nu">7</span> <span class="kw">and</span> order[<span class="st">"amount"</span>] &lt;= <span class="nu">100</span>:
+        order[<span class="st">"status"</span>] = <span class="st">"已自动退款"</span>
+    <span class="kw">else</span>:
+        order[<span class="st">"status"</span>] = <span class="st">"待人工复核"</span>
+
+    <span class="fn">print</span>(<span class="st">f"订单 {order['order_id']} | 金额 {order['amount']} 元 -&gt; {order['status']}"</span>)</code></pre>
+      </div>
+      <div class="output-box">
+        <span class="output-label">▶ 预期运行输出</span>
+        订单 ORD001 | 金额 59 元 -&gt; 已自动退款<br />
+        订单 ORD002 | 金额 299 元 -&gt; 待人工复核<br />
+        订单 ORD003 | 金额 45 元 -&gt; 已驳回
+      </div>
+    </section>
+
+    <!-- Day 5 -->
+    <section id="day5" class="card searchable-block">
+      <div class="card-header">
+        <span class="day-badge">DAY 5</span>
+        <h2 class="card-title">函数 def、参数、return 与布尔值 True/False</h2>
+        <span class="scene-tag">售后用例：封装风控工具函数</span>
+      </div>
+
+      <div class="sub-heading">📌 核心 20% 重点</div>
+      <ul class="points-list">
+        <li>函数就是“造一次、反复用的小机器”；以后让大模型 Agent 调用的工具，本质上全都是 Python 函数。</li>
+        <li>写 <span class="hl">def 函数名(参数):</span> 只是定义，不会执行；写 <span class="hl">结果 = 函数名(实参)</span> 才是真正启动它。</li>
+        <li>布尔值 <span class="hl">True</span> / <span class="hl">False</span> 首字母必须大写且<strong>不能加引号</strong>；<code>if is_vip == True:</code> 可简写成 <span class="hl">if is_vip:</span>。</li>
+      </ul>
+
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>关键词</th>
+            <th>作用</th>
+            <th>程序后续能不能拿到这个值？</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>return 结果</code></td>
+            <td>把结果交回给调用方（并立刻结束函数）</td>
+            <td>✅ 可以！能存进 <code>order["status"]</code></td>
+          </tr>
+          <tr>
+            <td><code>print(结果)</code></td>
+            <td>只在黑框终端打印给人看</td>
+            <td>❌ 不行！外部拿到的是 <code>None</code>（空）</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span>day05_func.py</span>
+          <button class="copy-btn" type="button">复制代码</button>
+        </div>
+        <pre><code><span class="kw">def</span> <span class="fn">review_order</span>(amount, days, is_vip):
+    <span class="kw">if</span> days &gt; <span class="nu">15</span>:
+        <span class="kw">return</span> <span class="st">"已驳回"</span>
+    <span class="kw">elif</span> days &lt;= <span class="nu">7</span> <span class="kw">and</span> amount &lt;= <span class="nu">100</span>:
+        <span class="kw">return</span> <span class="st">"已自动退款"</span>
+    <span class="kw">elif</span> days &lt;= <span class="nu">7</span> <span class="kw">and</span> amount &lt;= <span class="nu">300</span> <span class="kw">and</span> is_vip:
+        <span class="kw">return</span> <span class="st">"VIP自动退款"</span>
+    <span class="kw">else</span>:
+        <span class="kw">return</span> <span class="st">"待人工复核"</span>
+
+orders = [
+    {<span class="st">"order_id"</span>: <span class="st">"ORD001"</span>, <span class="st">"amount"</span>: <span class="nu">59</span>, <span class="st">"days"</span>: <span class="nu">2</span>, <span class="st">"is_vip"</span>: <span class="kw">False</span>, <span class="st">"status"</span>: <span class="st">"申请退款"</span>},
+    {<span class="st">"order_id"</span>: <span class="st">"ORD002"</span>, <span class="st">"amount"</span>: <span class="nu">250</span>, <span class="st">"days"</span>: <span class="nu">3</span>, <span class="st">"is_vip"</span>: <span class="kw">True</span>, <span class="st">"status"</span>: <span class="st">"申请退款"</span>},
+    {<span class="st">"order_id"</span>: <span class="st">"ORD003"</span>, <span class="st">"amount"</span>: <span class="nu">250</span>, <span class="st">"days"</span>: <span class="nu">3</span>, <span class="st">"is_vip"</span>: <span class="kw">False</span>, <span class="st">"status"</span>: <span class="st">"申请退款"</span>},
+    {<span class="st">"order_id"</span>: <span class="st">"ORD004"</span>, <span class="st">"amount"</span>: <span class="nu">40</span>, <span class="st">"days"</span>: <span class="nu">20</span>, <span class="st">"is_vip"</span>: <span class="kw">True</span>, <span class="st">"status"</span>: <span class="st">"申请退款"</span>},
+]
+
+<span class="kw">for</span> order <span class="kw">in</span> orders:
+    order[<span class="st">"status"</span>] = <span class="fn">review_order</span>(order[<span class="st">"amount"</span>], order[<span class="st">"days"</span>], order[<span class="st">"is_vip"</span>])
+    <span class="fn">print</span>(<span class="st">f"订单 {order['order_id']} -&gt; 处理结果：{order['status']}"</span>)</code></pre>
+      </div>
+      <div class="output-box">
+        <span class="output-label">▶ 预期运行输出</span>
+        订单 ORD001 -&gt; 处理结果：已自动退款<br />
+        订单 ORD002 -&gt; 处理结果：VIP自动退款<br />
+        订单 ORD003 -&gt; 处理结果：待人工复核<br />
+        订单 ORD004 -&gt; 处理结果：已驳回
+      </div>
+    </section>
+
+    <!-- Day 6 -->
+    <section id="day6" class="card searchable-block">
+      <div class="card-header">
+        <span class="day-badge">DAY 6</span>
+        <h2 class="card-title">try / except 异常处理 &amp; JSON 文件读写</h2>
+        <span class="scene-tag">售后用例：防崩溃输入 + 订单存取</span>
+      </div>
+
+      <div class="sub-heading">📌 核心 20% 重点</div>
+      <ul class="points-list">
+        <li><span class="hl">try / except</span>：给可能出错的代码装“安全气囊”，遇到输入字母（<span class="hl">ValueError</span>）或文件不存在（<span class="hl">FileNotFoundError</span>）时走兜底代码，程序不会崩。</li>
+        <li>JSON 固定模板不用死背字母，<strong>直接对照下面左右两张公式卡套用</strong>（记得文件最顶部写 <span class="hl">import json</span>）。</li>
+      </ul>
+
+      <div class="formula-grid">
+        <div class="formula-box">
+          <div class="formula-title">📤 存进文件：模式 "w" + json.dump</div>
+          <div class="code-wrap" style="margin-top: 6px;">
+            <pre style="padding: 10px 12px; font-size: 12.5px;"><code><span class="kw">with</span> <span class="fn">open</span>(<span class="st">"orders.json"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+    json.<span class="fn">dump</span>(orders, f, ensure_ascii=<span class="kw">False</span>, indent=<span class="nu">2</span>)</code></pre>
+          </div>
+          <div class="formula-notes">
+            <span>• <strong>"w"</strong> = write（写入模式）</span>
+            <span>• <strong>ensure_ascii=False</strong> = 保留中文不乱码</span>
+            <span>• <strong>indent=2</strong> = 自动换行缩进 2 格</span>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-title">📥 读出文件：模式 "r" + json.load</div>
+          <div class="code-wrap" style="margin-top: 6px;">
+            <pre style="padding: 10px 12px; font-size: 12.5px;"><code><span class="kw">with</span> <span class="fn">open</span>(<span class="st">"orders.json"</span>, <span class="st">"r"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+    loaded_orders = json.<span class="fn">load</span>(f)</code></pre>
+          </div>
+          <div class="formula-notes">
+            <span>• <strong>"r"</strong> = read（读取模式）</span>
+            <span>• <strong>json.load(f)</strong> = 原样捞回列表/字典</span>
+            <span>• 读完后顶格写后续代码，文件会自动关闭</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span>day06_json_safe.py（含 try/except 防崩溃）</span>
+          <button class="copy-btn" type="button">复制代码</button>
+        </div>
+        <pre><code><span class="kw">import</span> json
+
+<span class="cm"># 用例 1：防用户输入乱字符/空回车崩溃</span>
+<span class="kw">try</span>:
+    test_amount = <span class="fn">float</span>(<span class="fn">input</span>(<span class="st">"请输入测试金额："</span>))
+    <span class="fn">print</span>(<span class="st">f"录入成功：{test_amount} 元"</span>)
+<span class="kw">except</span> ValueError:
+    <span class="fn">print</span>(<span class="st">"拦截到非法输入：请输入纯数字，程序未崩溃！"</span>)
+
+<span class="cm"># 用例 2：保存订单到 JSON，并安全读回筛选</span>
+orders = [
+    {<span class="st">"order_id"</span>: <span class="st">"ORD001"</span>, <span class="st">"amount"</span>: <span class="nu">59</span>, <span class="st">"status"</span>: <span class="st">"已自动退款"</span>},
+    {<span class="st">"order_id"</span>: <span class="st">"ORD002"</span>, <span class="st">"amount"</span>: <span class="nu">250</span>, <span class="st">"status"</span>: <span class="st">"VIP自动退款"</span>},
+    {<span class="st">"order_id"</span>: <span class="st">"ORD003"</span>, <span class="st">"amount"</span>: <span class="nu">250</span>, <span class="st">"status"</span>: <span class="st">"待人工复核"</span>},
+    {<span class="st">"order_id"</span>: <span class="st">"ORD004"</span>, <span class="st">"amount"</span>: <span class="nu">40</span>, <span class="st">"status"</span>: <span class="st">"已驳回"</span>},
+]
+
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"orders.json"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+    json.<span class="fn">dump</span>(orders, f, ensure_ascii=<span class="kw">False</span>, indent=<span class="nu">2</span>)
+
+<span class="kw">try</span>:
+    <span class="kw">with</span> <span class="fn">open</span>(<span class="st">"orders.json"</span>, <span class="st">"r"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+        loaded_orders = json.<span class="fn">load</span>(f)
+
+    pending_ids = []
+    <span class="kw">for</span> order <span class="kw">in</span> loaded_orders:
+        <span class="kw">if</span> order[<span class="st">"status"</span>] == <span class="st">"待人工复核"</span>:
+            pending_ids.<span class="fn">append</span>(order[<span class="st">"order_id"</span>])
+
+    <span class="fn">print</span>(<span class="st">f"成功读取 {len(loaded_orders)} 笔订单，待人工复核：{pending_ids}"</span>)
+<span class="kw">except</span> FileNotFoundError:
+    <span class="fn">print</span>(<span class="st">"错误：找不到 orders.json 文件！"</span>)</code></pre>
+      </div>
+      <div class="output-box">
+        <span class="output-label">▶ 预期运行输出</span>
+        成功读取 4 笔订单，待人工复核：['ORD003']
+      </div>
+    </section>
+
+    <!-- 高频报错速查 -->
+    <section id="errors" class="searchable-block">
+      <h2 class="section-title">🩺 你亲身踩过的 4 个高频报错速查</h2>
+      <div class="error-grid">
+        <div class="error-card">
+          <div class="error-name">TypeError: 'int' object is not callable</div>
+          <div class="error-row"><strong>原因：</strong>把 <code>print(...)</code> 手误敲成了数字变量名（如 <code>price(...)</code>），把数字当函数加括号调用了。</div>
+          <div class="error-row"><strong>修法：</strong>看报错那一行括号前面是不是写成了数字变量。</div>
+        </div>
+
+        <div class="error-card">
+          <div class="error-name">ValueError: invalid literal for int() with base 10: ''</div>
+          <div class="error-row"><strong>原因：</strong><code>input()</code> 时直接按了回车（空字符串）或输入了字母，<code>int()</code> 转不成数字。</div>
+          <div class="error-row"><strong>修法：</strong>用 <code>try / except ValueError:</code> 包住输入代码。</div>
+        </div>
+
+        <div class="error-card">
+          <div class="error-name">TypeError: list indices must be integers or slices, not str</div>
+          <div class="error-row"><strong>原因：</strong>把<strong>列表</strong>当<strong>字典</strong>用了！通常是在循环里把 <code>order["id"]</code> 多打了个 s 写成 <code>orders["id"]</code>。</div>
+          <div class="error-row"><strong>修法：</strong>去掉多余的 <code>s</code>，确认操作的是循环里的单个字典。</div>
+        </div>
+
+        <div class="error-card">
+          <div class="error-name">NameError: name 'lend' is not defined</div>
+          <div class="error-row"><strong>原因：</strong>函数名或变量名拼错了（例如 <code>len</code> 拼成 <code>lend</code>、<code>load</code> 拼错），或变量还没定义就提前用。</div>
+          <div class="error-row"><strong>修法：</strong>直接看终端最后的 <code>Did you mean: '...'</code> 提示改回正确拼写。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 企业级代码规范 -->
+    <section id="habits" class="searchable-block">
+      <h2 class="section-title">✨ 企业级代码规范 3 条小习惯</h2>
+      <div class="habit-grid">
+        <div class="habit-card">
+          <strong>1. 英文下划线命名 + 见名知意</strong>
+          用 <code>packaging_fee</code>、<code>manual_total</code>，不用拼音；计数器叫 <code>xxx_count</code>，列表叫 <code>xxx_list</code> 或复数（如 <code>orders</code>），让人一眼分清是数字还是列表。
+        </div>
+        <div class="habit-card">
+          <strong>2. 每层严格 1 个 Tab（4 空格）</strong>
+          <code>for</code> / <code>if</code> / <code>def</code> 下面每进一层只缩进 1 次（4 格），不要连按 2–3 次 Tab 导致代码歪斜难读。
+        </div>
+        <div class="habit-card">
+          <strong>3. 运算符与等号两边留空格</strong>
+          写成 <code>total += amount</code>、<code>if days &lt;= 7:</code>（函数参数括号内如 <code>encoding="utf-8"</code> 除外），清爽专业。
+        </div>
+      </div>
+    </section>
+
+    <!-- 查询过的问题 -->
+    <section id="queried-questions" class="searchable-block">
+      <h2 class="section-title">❓ 查询过的问题（实战答疑沉淀 · 共 11 条）</h2>
+      <div class="callout info">
+        <span class="callout-title">📌 专栏说明</span>
+        收录你在 <strong>12-14 至 12-15</strong> 练习与七天小测过程中亲手踩过、问过的全部 11 个高频疑问与报错，全部可直接搜索并一键复制示例。
+      </div>
+
+      <div class="qa-group-title">分组一：函数与字典基础（12-14 提问）</div>
+      <div class="qa-list">
+        <article class="qa-card">
+          <div class="qa-header">
+            <span class="qa-num">Q1</span>
+            <span class="qa-date">12-14</span>
+            <h3 class="qa-title">def 造机器 vs 调用开机器，return 与 print 区别（运费计算器）</h3>
+          </div>
+          <div class="qa-row"><strong>现象：</strong>只写 <code>def</code> 定义函数不会立刻运行，且容易把 <code>print</code> 当成结果返回。</div>
+          <div class="qa-row"><strong>结论：</strong>写 <code>def</code> 只是造机器；写 <code>fee1 = calc_shipping(1)</code> 才是启动并用变量接住 <code>return</code> 吐出的值（只写 <code>print</code> 不写 <code>return</code> 会得到 <code>None</code>，无法继续算账）。</div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>q01_def_return.py</span><button class="copy-btn" type="button">复制代码</button></div>
+            <pre><code><span class="kw">def</span> <span class="fn">calc_shipping</span>(weight):
+    <span class="kw">if</span> weight &lt;= <span class="nu">1</span>:
+        <span class="kw">return</span> <span class="nu">8</span>
+    <span class="kw">else</span>:
+        <span class="kw">return</span> <span class="nu">8</span> + (weight - <span class="nu">1</span>) * <span class="nu">3</span>
+
+fee1 = <span class="fn">calc_shipping</span>(<span class="nu">1</span>)   <span class="cm"># 吐出 8，可继续参与计算</span>
+fee2 = <span class="fn">calc_shipping</span>(<span class="nu">3</span>)   <span class="cm"># 吐出 14</span>
+<span class="fn">print</span>(<span class="st">f"1公斤运费：{fee1} 元，3公斤运费：{fee2} 元"</span>)</code></pre>
+          </div>
+        </article>
+
+        <article class="qa-card">
+          <div class="qa-header">
+            <span class="qa-num">Q2</span>
+            <span class="qa-date">12-14</span>
+            <h3 class="qa-title">报错 TypeError: review_order() missing 2 required positional arguments</h3>
+          </div>
+          <div class="qa-row"><strong>现象：</strong>定义函数写了 3 个参数，调用时漏传了 <code>days</code> 和 <code>is_vip</code>（例如只传了 <code>order</code> 或 <code>order["amount"]</code>）。</div>
+          <div class="qa-row"><strong>结论：</strong>定义几个必填参数，调用时就必须按顺序用英文逗号全传进去，数量必须严格对齐。</div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>q02_missing_args.py</span><button class="copy-btn" type="button">复制代码</button></div>
+            <pre><code>order[<span class="st">"status"</span>] = <span class="fn">review_order</span>(order[<span class="st">"amount"</span>], order[<span class="st">"days"</span>], order[<span class="st">"is_vip"</span>])</code></pre>
+          </div>
+        </article>
+
+        <article class="qa-card">
+          <div class="qa-header">
+            <span class="qa-num">Q3</span>
+            <span class="qa-date">12-14</span>
+            <h3 class="qa-title">如何从 order 字典中取 order_id（直接取 vs .get() 安全取）</h3>
+          </div>
+          <div class="qa-row"><strong>现象：</strong>循环里容易多打 <code>s</code> 写成 <code>orders["order_id"]</code>，或在 <code>f"..."</code> 里引号冲突。</div>
+          <div class="qa-row"><strong>结论：</strong>用单数 <code>order</code>，方括号直接取 <code>order["order_id"]</code>，防键不存在崩溃用 <code>order.get("order_id")</code>；放进 <code>f"..."</code> 时外层双引号、内层单引号。</div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>q03_dict_get.py</span><button class="copy-btn" type="button">复制代码</button></div>
+            <pre><code>oid = order[<span class="st">"order_id"</span>]           <span class="cm"># 常用：直接取值</span>
+oid_safe = order.<span class="fn">get</span>(<span class="st">"order_id"</span>)  <span class="cm"># 安全：键不存在返回 None 不报错</span>
+<span class="fn">print</span>(<span class="st">f"订单 {order['order_id']} -&gt; 处理结果：{order['status']}"</span>)</code></pre>
+          </div>
+        </article>
+      </div>
+
+      <div class="qa-group-title">分组二：f-string、列表与条件判断避坑（12-15 提问）</div>
+      <div class="qa-list">
+        <article class="qa-card">
+          <div class="qa-header">
+            <span class="qa-num">Q4</span>
+            <span class="qa-date">12-15</span>
+            <h3 class="qa-title">f"..." 拼接字典值错位、避免覆盖原字段 &amp; print(列表) 不要套 {}</h3>
+          </div>
+          <div class="qa-row"><strong>现象：</strong>写成 <code>print(f"user{'refund_count'}")</code> 打出 <code>userrefund_count</code>；把风险等级写回 <code>user["refund_count"]</code> 覆盖了原退货次数；<code>print({users})</code> 报错 <code>TypeError: cannot use 'list' as a set element</code>。</div>
+          <div class="qa-row"><strong>结论：</strong>整个 <code>字典['键']</code> 都要包在 <code>{}</code> 里并用 <code>[]</code> 取值；新结果存入新键 <code>user["risk_level"]</code> 保留原数字；直接打印列表写 <code>print(users)</code> 不要套花括号。</div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>q04_fstring_dict.py</span><button class="copy-btn" type="button">复制代码</button></div>
+            <pre><code>user[<span class="st">"risk_level"</span>] = <span class="fn">check_user_risk</span>(user[<span class="st">"refund_count"</span>])
+<span class="fn">print</span>(<span class="st">f"用户 {user['user_id']} | 退货 {user['refund_count']} 次 -&gt; {user['risk_level']}"</span>)
+<span class="fn">print</span>(users)  <span class="cm"># 直接打印列表，不要写成 print({users})</span></code></pre>
+          </div>
+        </article>
+
+        <article class="qa-card">
+          <div class="qa-header">
+            <span class="qa-num">Q5</span>
+            <span class="qa-date">12-15</span>
+            <h3 class="qa-title">报错 AttributeError: 'str' object has no attribute 'append'</h3>
+          </div>
+          <div class="qa-row"><strong>现象：</strong>对字符串调用 <code>.append()</code> 报错。</div>
+          <div class="qa-row"><strong>结论：</strong>只有列表 <code>[]</code> 才有 <code>.append()</code>，字符串 <code>""</code> 没有；检查初始化时是不是误写成了 <code>""</code>，或中途被同名字符串变量覆盖。</div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>q05_str_append.py</span><button class="copy-btn" type="button">复制代码</button></div>
+            <pre><code>manual_ids = []              <span class="cm"># 列表必须用 [] 初始化</span>
+manual_ids.<span class="fn">append</span>(<span class="st">"TK003"</span>)   <span class="cm"># 只有列表才能 .append()</span></code></pre>
+          </div>
+        </article>
+
+        <article class="qa-card">
+          <div class="qa-header">
+            <span class="qa-num">Q6</span>
+            <span class="qa-date">12-15</span>
+            <h3 class="qa-title">VS Code 变灰提示「条件静态评估结果为 false」：经典 or 陷阱 &amp; else 错改键名</h3>
+          </div>
+          <div class="qa-row"><strong>现象：</strong><code>if ticket["result"] == "自动退款" or "VIP自动退款":</code> 导致 <code>else</code> 变灰永远走不到（Python 中非空字符串恒为 <code>True</code>）；<code>else</code> 中把 <code>actual_refund</code> 误写成 <code>amount</code> 会把原订单金额清零。</div>
+          <div class="qa-row"><strong>结论：</strong>判断一个值是否等于多个候选之一，统一用 <code>in [...]</code>；确认 <code>if/else</code> 赋值的字典键名一致。</div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>q06_in_list.py</span><button class="copy-btn" type="button">复制代码</button></div>
+            <pre><code><span class="kw">if</span> ticket[<span class="st">"result"</span>] <span class="kw">in</span> [<span class="st">"自动退款"</span>, <span class="st">"VIP自动退款"</span>]:
+    ticket[<span class="st">"actual_refund"</span>] = ticket[<span class="st">"amount"</span>] - <span class="nu">5</span>
+<span class="kw">else</span>:
+    ticket[<span class="st">"actual_refund"</span>] = <span class="nu">0</span></code></pre>
+          </div>
+        </article>
+
+        <article class="qa-card">
+          <div class="qa-header">
+            <span class="qa-num">Q7</span>
+            <span class="qa-date">12-15</span>
+            <h3 class="qa-title">如何打印整个列表（3 种常用写法）</h3>
+          </div>
+          <div class="qa-row"><strong>现象：</strong>想快速查看或整齐排版整个列表（尤其是列表套字典）。</div>
+          <div class="qa-row"><strong>结论：</strong>直接 <code>print(tickets)</code>、<code>for</code> 逐行打印、或用 <code>json.dumps(..., ensure_ascii=False, indent=2)</code> 缩进美化。</div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>q07_print_list.py</span><button class="copy-btn" type="button">复制代码</button></div>
+            <pre><code><span class="cm"># 1. 一行全打出来</span>
+<span class="fn">print</span>(tickets)
+
+<span class="cm"># 2. 逐条换行打印（看字典列表最常用）</span>
+<span class="kw">for</span> item <span class="kw">in</span> tickets:
+    <span class="fn">print</span>(item)
+
+<span class="cm"># 3. 缩进美化打印（查字段 Bug 神器）</span>
+<span class="kw">import</span> json
+<span class="fn">print</span>(json.<span class="fn">dumps</span>(tickets, ensure_ascii=<span class="kw">False</span>, indent=<span class="nu">2</span>))</code></pre>
+          </div>
+        </article>
+
+        <article class="qa-card">
+          <div class="qa-header">
+            <span class="qa-num">Q8</span>
+            <span class="qa-date">12-15</span>
+            <h3 class="qa-title">列表多行数据中，每行只输出其中几个字段（+ 可选按条件筛选行）</h3>
+          </div>
+          <div class="qa-row"><strong>现象：</strong>字典字段很多，希望多行输出但每行只展示挑出来的几个字段。</div>
+          <div class="qa-row"><strong>结论：</strong>用 <code>for</code> 逐行遍历并在 <code>print(f"...")</code> 中只写需要的键；若只要满足条件的行，在循环里加一层 <code>if</code>。</div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>q08_pick_fields.py</span><button class="copy-btn" type="button">复制代码</button></div>
+            <pre><code><span class="kw">for</span> ticket <span class="kw">in</span> saved_tickets:
+    <span class="kw">if</span> ticket[<span class="st">"result"</span>] <span class="kw">in</span> [<span class="st">"高风险转人工"</span>, <span class="st">"待人工复核"</span>]:
+        <span class="fn">print</span>(<span class="st">f"{ticket['ticket_id']} | {ticket['product']} | {ticket['result']}"</span>)</code></pre>
+          </div>
+        </article>
+      </div>
+
+      <div class="qa-group-title">分组三：JSON 文件读写与循环汇总避坑（12-15 提问）</div>
+      <div class="qa-list">
+        <article class="qa-card">
+          <div class="qa-header">
+            <span class="qa-num">Q9</span>
+            <span class="qa-date">12-15</span>
+            <h3 class="qa-title">报错 FileNotFoundError &amp; json.dump() 传错文件名字符串</h3>
+          </div>
+          <div class="qa-row"><strong>现象：</strong>写文件漏 <code>.json</code>（<code>"users_risk"</code>）但读 <code>"users_risk.json"</code> 导致找不到文件，或终端路径不在文件目录；以及 <code>json.dump("users.json", f, ...)</code> 把文件名字符串当数据写入，导致读回 <code>len()</code> 变成字符数。</div>
+          <div class="qa-row"><strong>结论：</strong>读写文件名后缀必须完全一致；终端用 <code>ls</code> / <code>cd</code> 确认当前目录；<code>json.dump(变量名, f, ...)</code> 第一参数传数据变量（不加引号）。</div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>q09_json_dump_var.py</span><button class="copy-btn" type="button">复制代码</button></div>
+            <pre><code><span class="kw">with</span> <span class="fn">open</span>(<span class="st">"users_risk.json"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+    json.<span class="fn">dump</span>(users, f, ensure_ascii=<span class="kw">False</span>, indent=<span class="nu">2</span>)  <span class="cm"># 传变量 users，绝不加引号</span></code></pre>
+          </div>
+        </article>
+
+        <article class="qa-card">
+          <div class="qa-header">
+            <span class="qa-num">Q10</span>
+            <span class="qa-date">12-15</span>
+            <h3 class="qa-title">json.load(f) 直接返回完整列表，不要建空列表白循环</h3>
+          </div>
+          <div class="qa-row"><strong>现象：</strong>读完 JSON 后又建 <code>saved_tickets = []</code> 并 <code>for result in saved_tickets:</code> —— 遍历空列表一次都不会执行。</div>
+          <div class="qa-row"><strong>结论：</strong><code>json.load(f)</code> 读出来的直接就是完整的列表/字典，一步赋值即可直接拿去统计。</div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>q10_json_load.py</span><button class="copy-btn" type="button">复制代码</button></div>
+            <pre><code><span class="kw">with</span> <span class="fn">open</span>(<span class="st">"week1_result.json"</span>, <span class="st">"r"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+    saved_tickets = json.<span class="fn">load</span>(f)  <span class="cm"># 已经是完整工单列表，无需再 append 搬运</span></code></pre>
+          </div>
+        </article>
+
+        <article class="qa-card">
+          <div class="qa-header">
+            <span class="qa-num">Q11</span>
+            <span class="qa-date">12-15</span>
+            <h3 class="qa-title">循环结束后残留变量陷阱（只显示 TK005）&amp; 函数 () vs 取值 []</h3>
+          </div>
+          <div class="qa-row"><strong>现象：</strong>循环外写 <code>{ticket['ticket_id']}</code> 只打印出最后一条 <code>TK005</code> 漏掉 <code>TK003</code>；以及写成 <code>len[manual_ids]</code> 触发 <code>TypeError: 'builtin_function_or_method' object is not subscriptable</code>。</div>
+          <div class="qa-row"><strong>结论：</strong>循环结束后的汇总应打印收集好的列表 <code>{manual_ids}</code>；记住<strong>调用函数用圆括号 <code>()</code>，列表/字典取值用方括号 <code>[]</code></strong>。</div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>q11_loop_summary.py</span><button class="copy-btn" type="button">复制代码</button></div>
+            <pre><code><span class="fn">print</span>(<span class="st">f"需人工介入共 {len(manual_ids)} 笔：{manual_ids}"</span>)</code></pre>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="empty-state" id="emptyState">
+      没有找到匹配该关键词的内容，试试搜索 <strong>json</strong>、<strong>for</strong>、<strong>dict</strong> 或 <strong>TypeError</strong>。
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      // 1. 浅色 / 深色模式切换（file:// 下安全读写 localStorage）
+      var themeBtn = document.getElementById("themeBtn");
+      function applyTheme(isDark) {
+        if (isDark) {
+          document.body.classList.add("dark");
+          themeBtn.textContent = "☀️ 浅色";
+        } else {
+          document.body.classList.remove("dark");
+          themeBtn.textContent = "🌙 夜间";
+        }
+      }
+
+      try {
+        if (localStorage.getItem("py_note_theme") === "dark") {
+          applyTheme(true);
+        }
+      } catch (e) {}
+
+      themeBtn.addEventListener("click", function () {
+        var nextDark = !document.body.classList.contains("dark");
+        applyTheme(nextDark);
+        try {
+          localStorage.setItem("py_note_theme", nextDark ? "dark" : "light");
+        } catch (e) {}
+      });
+
+      // 2. 一键复制代码（支持 file:// 本地打开回退方案）
+      var copyButtons = document.querySelectorAll(".copy-btn");
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var codeWrap = btn.closest(".code-wrap");
+          var codeEl = codeWrap ? codeWrap.querySelector("code") : null;
+          if (!codeEl) return;
+          var text = codeEl.textContent;
+
+          function showCopied() {
+            btn.textContent = "✓ 已复制";
+            btn.classList.add("copied");
+            setTimeout(function () {
+              btn.textContent = "复制代码";
+              btn.classList.remove("copied");
+            }, 1500);
+          }
+
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(showCopied).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+
+          function fallbackCopy() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand("copy");
+              showCopied();
+            } catch (err) {}
+            document.body.removeChild(ta);
+          }
+        });
+      });
+
+      // 3. 实时关键词搜索过滤
+      var searchInput = document.getElementById("searchInput");
+      var searchClear = document.getElementById("searchClear");
+      var blocks = document.querySelectorAll(".searchable-block");
+      var emptyState = document.getElementById("emptyState");
+
+      function filterContent() {
+        var q = searchInput.value.trim().toLowerCase();
+        searchClear.style.display = q ? "block" : "none";
+        var visibleCount = 0;
+
+        blocks.forEach(function (block) {
+          var content = block.textContent.toLowerCase();
+          if (!q || content.indexOf(q) !== -1) {
+            block.classList.remove("hidden-by-search");
+            visibleCount++;
+          } else {
+            block.classList.add("hidden-by-search");
+          }
+        });
+
+        emptyState.style.display = visibleCount === 0 ? "block" : "none";
+      }
+
+      searchInput.addEventListener("input", filterContent);
+      searchClear.addEventListener("click", function () {
+        searchInput.value = "";
+        filterContent();
+        searchInput.focus();
+      });
+
+      // 4. 侧边栏滚动高亮当前章节
+      var navLinks = document.querySelectorAll(".nav-link");
+      var sections = [];
+      navLinks.forEach(function (link) {
+        var id = link.getAttribute("href");
+        if (id && id.charAt(0) === "#") {
+          var target = document.querySelector(id);
+          if (target) sections.push({ link: link, target: target });
+        }
+      });
+
+      window.addEventListener("scroll", function () {
+        var scrollPos = window.scrollY + 120;
+        var current = sections[0];
+        for (var i = 0; i < sections.length; i++) {
+          if (sections[i].target.offsetTop <= scrollPos) {
+            current = sections[i];
+          }
+        }
+        navLinks.forEach(function (l) { l.classList.remove("active"); });
+        if (current) current.link.classList.add("active");
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+====================================================================
+        Python 第 1 周核心知识点与售后用例速查笔记（Day 1 - Day 6）
+====================================================================
+使用说明：
+1. 这份小抄只留“干活必用的核心 20%”，复习和小测时忘记固定拼写可直接翻看。
+2. 所有示例都可以直接复制到 .py 文件里用 python 文件名.py 运行。
+
+
+--------------------------------------------------------------------
+Day 1：变量、数据类型、计算与 f-string 打印
+--------------------------------------------------------------------
+【核心要点】
+1. 变量就是装数据的盒子，用 = 赋值，例如：price = 299
+2. 最常用 3 种基本数据类型：
+   - 整数（int）：299、12、0
+   - 小数（float）：19.9、0.85
+   - 字符串（str，文字必须加英文单引号或双引号）："蓝牙耳机"、"ORD001"
+3. f-string 格式化打印：引号前加 f，大括号 {} 里放变量名或表达式。
+   例如：print(f"实付金额：{final_price} 元")
+
+【售后用例：计算下单实付与扣除折旧费后的退款额】
+order_id = "ORD20261212001"
+product_name = "蓝牙耳机"
+price = 299
+coupon = 30
+shipping_fee = 12
+packaging_fee = 5
+
+total_paid = price - coupon + shipping_fee
+refund_amount = total_paid - shipping_fee - packaging_fee
+
+print(f"订单 {order_id}（{product_name}）实付：{total_paid} 元")
+print(f"审核通过，扣除运费和包装费后应退：{refund_amount} 元")
+
+
+--------------------------------------------------------------------
+Day 2：用户输入 input()、类型转换与条件判断 if / elif / else
+--------------------------------------------------------------------
+【核心要点】
+1. input("提示语") 读进来的永远是文字（str），做大小比较或计算前必须转换：
+   - 转整数：int(input("请输入天数："))
+   - 转小数：float(input("请输入金额："))
+2. 常用比较与逻辑符号：
+   - >（大于）、>=（大于等于）、<（小于）、<=（小于等于）
+   - ==（判断是否相等，注意是两个等号！一个等号 = 是赋值）
+   - !=（不等于）
+   - and（并且，两边都要满足）、or（或者，满足一个即可）
+3. 语法铁律：if / elif / else 行尾必须加英文冒号 : ，下一行缩进 1 个 Tab（4 格）。
+4. 分支顺序原则：把“直接驳回/风控红线”写在最前面，避免被宽泛条件提前放行。
+
+【售后用例：4 层售后金额与签收天数初审】
+amount = float(input("请输入订单金额："))
+days = int(input("请输入已签收天数："))
+is_vip = input("是否是 VIP 用户（输入 y 或 n）：")
+
+if days > 15:
+    print("审核结果：已超 15 天售后期限，自动驳回。")
+elif days <= 7 and amount <= 100:
+    print("审核结果：符合标准，系统自动同意退款！")
+elif days <= 7 and amount <= 300 and is_vip == "y":
+    print("审核结果：VIP 专属通道，系统自动同意退款！")
+else:
+    print("审核结果：触发人工风控，已转人工客服审批。")
+
+
+--------------------------------------------------------------------
+Day 3：列表 list 与 for 循环
+--------------------------------------------------------------------
+【核心要点】
+1. 列表用英文中括号 [] 表示，用来按顺序装一堆数据：
+   amounts = [49, 120, 88, 350]
+2. 常用操作：
+   - len(列表)：获取列表里有多少条数据
+   - 列表.append(新元素)：把新元素追加到列表末尾
+3. for 循环：把列表里的每一项依次拿出来处理。
+   for amount in amounts:
+       # 每次循环，amount 就是当前拿到的那一个数
+4. 累加器套路：循环外面先写 total = 0，循环里面写 total += amount。
+
+【售后用例：批量扫描退款金额并自动分流】
+amounts = [49, 120, 88, 350, 19.9, 260]
+auto_pass = []
+manual_review = []
+manual_total = 0
+
+for amount in amounts:
+    if amount <= 100:
+        auto_pass.append(amount)
+    else:
+        manual_review.append(amount)
+        manual_total += amount
+
+print(f"自动通过（{len(auto_pass)} 笔）：{auto_pass}")
+print(f"人工复核（{len(manual_review)} 笔）：{manual_review}")
+print(f"人工复核总金额：{manual_total} 元")
+
+
+--------------------------------------------------------------------
+Day 4：字典 dict 与「列表套字典」
+--------------------------------------------------------------------
+【核心要点】
+1. 字典用英文花括号 {} 表示，里面是一对对 "键": 值，最适合表示一条完整业务数据：
+   order = {"order_id": "ORD001", "amount": 299, "status": "正常"}
+2. 常用操作：
+   - 读取：order["amount"]
+   - 修改（键已存在时覆盖）：order["status"] = "待人工复核"
+   - 新增（键不存在时自动添加）：order["reason"] = "左耳没声音"
+3. 列表套字典（数据库查询、API 返回 99% 都是这种结构）：
+   for order in orders:
+       # ⚠️ 极易踩坑提醒：
+       # orders（复数）是整张列表；order（单数）才是循环拿到的单个字典！
+       # 取字段必须写 order["order_id"]，不能写成 orders["order_id"]！
+4. 引号小技巧：外层 f"..." 用双引号时，里面的键名用单引号 order['order_id']，不易冲突。
+
+【售后用例：批量审核多笔订单并更新状态】
+orders = [
+    {"order_id": "ORD001", "amount": 59, "days": 2, "status": "申请退款"},
+    {"order_id": "ORD002", "amount": 299, "days": 4, "status": "申请退款"},
+    {"order_id": "ORD003", "amount": 45, "days": 20, "status": "申请退款"},
+]
+
+for order in orders:
+    if order["days"] > 15:
+        order["status"] = "已驳回"
+    elif order["days"] <= 7 and order["amount"] <= 100:
+        order["status"] = "已自动退款"
+    else:
+        order["status"] = "待人工复核"
+
+    print(f"订单 {order['order_id']} | 金额 {order['amount']} 元 -> {order['status']}")
+
+
+--------------------------------------------------------------------
+Day 5：函数 def、参数、return 返回值与布尔值 True/False
+--------------------------------------------------------------------
+【核心要点】
+1. 函数就是可重复调用的“小机器”，以后 Agent 调用的工具全都是函数：
+   def 函数名(参数1, 参数2):
+       # 处理逻辑
+       return 结果
+2. return 和 print 的核心区别：
+   - print(...) 只是打印到屏幕上给人看，外部代码拿不到返回值；
+   - return ... 会把结果交回给调用方继续使用（且函数一旦执行 return 就立刻结束）。
+3. 布尔值（表示是/否）：True 和 False，首字母必须大写，且不能加引号。
+   注：if is_vip == True: 也可以简写成 if is_vip:
+
+【售后用例：封装售后风控审核函数并批量调用】
+def review_order(amount, days, is_vip):
+    if days > 15:
+        return "已驳回"
+    elif days <= 7 and amount <= 100:
+        return "已自动退款"
+    elif days <= 7 and amount <= 300 and is_vip:
+        return "VIP自动退款"
+    else:
+        return "待人工复核"
+
+orders = [
+    {"order_id": "ORD001", "amount": 59, "days": 2, "is_vip": False, "status": "申请退款"},
+    {"order_id": "ORD002", "amount": 250, "days": 3, "is_vip": True, "status": "申请退款"},
+    {"order_id": "ORD003", "amount": 250, "days": 3, "is_vip": False, "status": "申请退款"},
+    {"order_id": "ORD004", "amount": 40, "days": 20, "is_vip": True, "status": "申请退款"},
+]
+
+for order in orders:
+    order["status"] = review_order(order["amount"], order["days"], order["is_vip"])
+    print(f"订单 {order['order_id']} -> 处理结果：{order['status']}")
+
+
+--------------------------------------------------------------------
+Day 6：try / except 异常处理 & JSON 文件读写（速查固定公式）
+--------------------------------------------------------------------
+【核心要点】
+1. try / except：给容易出错的代码装“安全气囊”，拦截报错防止程序直接崩溃。
+   - 输入转数字防崩溃：except ValueError:
+   - 读文件找不到防崩溃：except FileNotFoundError:
+2. JSON 读写固定公式（不用死背拼写，记清楚“w=写入 dump，r=读取 load”）：
+   - 先在文件第一行写：import json
+   - 写入文件（"w" + dump）：
+     with open("文件名.json", "w", encoding="utf-8") as f:
+         json.dump(要存的变量, f, ensure_ascii=False, indent=2)
+     说明：ensure_ascii=False 防止中文变成 \uXXXX 乱码；indent=2 让排版自动缩进换行。
+   - 读取文件（"r" + load）：
+     with open("文件名.json", "r", encoding="utf-8") as f:
+         新变量 = json.load(f)
+
+【售后用例 1：防用户输入乱字符/空回车崩溃】
+try:
+    amount = float(input("请输入订单金额："))
+    days = int(input("请输入已签收天数："))
+    print(f"录入成功：金额 {amount} 元，签收 {days} 天")
+except ValueError:
+    print("拦截到非法输入：请输入纯数字，程序未崩溃！")
+
+【售后用例 2：保存售后订单到 JSON 并安全读回筛选】
+import json
+
+orders = [
+    {"order_id": "ORD001", "amount": 59, "status": "已自动退款"},
+    {"order_id": "ORD002", "amount": 250, "status": "VIP自动退款"},
+    {"order_id": "ORD003", "amount": 250, "status": "待人工复核"},
+    {"order_id": "ORD004", "amount": 40, "status": "已驳回"},
+]
+
+# 1. 写入 JSON 文件
+with open("orders.json", "w", encoding="utf-8") as f:
+    json.dump(orders, f, ensure_ascii=False, indent=2)
+
+# 2. 从 JSON 文件安全读回
+try:
+    with open("orders.json", "r", encoding="utf-8") as f:
+        loaded_orders = json.load(f)
+
+    pending_ids = []
+    for order in loaded_orders:
+        if order["status"] == "待人工复核":
+            pending_ids.append(order["order_id"])
+
+    print(f"成功读取 {len(loaded_orders)} 笔订单，待人工复核：{pending_ids}")
+except FileNotFoundError:
+    print("错误：找不到 orders.json 文件，请先生成文件！")
+
+
+====================================================================
+附录一：你亲身踩过的 4 个高频报错速查表
+====================================================================
+1. TypeError: 'int' object is not callable
+   - 常见原因：把 print(...) 拼成了数字变量名（如 price(...)），把数字当成函数加括号调用了。
+   - 解决：检查报错行括号前面的名字是不是写成了数字变量。
+
+2. ValueError: invalid literal for int() with base 10: ''
+   - 常见原因：input() 时直接按了回车（得到空字符串 ""）或输入了字母，int() 转不成整数。
+   - 解决：用 try / except ValueError: 包住 int(input(...))。
+
+3. TypeError: list indices must be integers or slices, not str
+   - 常见原因：把列表当字典用了！常见于循环里把 order["order_id"] 多打了个 s 写成 orders["order_id"]。
+   - 解决：确认变量名是单个字典（order）还是整个列表（orders）。
+
+4. NameError: name 'lend' is not defined
+   - 常见原因：变量名或函数名拼写错了（如 len 拼成 lend），或者变量还没定义就提前使用了。
+   - 解决：看报错提示的红线位置和 Did you mean: '...' 提示修正拼写。
+
+
+====================================================================
+附录二：企业级代码规范 3 条小习惯
+====================================================================
+1. 变量名全英文 + 小写下划线（snake_case）：用 packaging_fee、manual_total，不用拼音；做到“见名知意”（计数器用 xxx_count，列表用 xxx_list 或复数 xxxs）。
+2. 缩进严格对齐：每一层只按 1 次 Tab（4 个空格），不要多按导致缩进 8 格或 12 格。
+3. 运算符和等号两边留空格：写成 total += amount、if days <= 7:，干净易读（函数参数里的 = 除外，如 encoding="utf-8" 不加空格）。
+
+
+====================================================================
+专栏：查询过的问题（2026-12-14 至 2026-12-15 实战答疑汇总，共 11 条）
+====================================================================
+
+--------------------------------------------------------------------
+分组一：函数与字典基础（12-14 提问）
+--------------------------------------------------------------------
+
+[Q1] def 造机器 vs 调用开机器，return 与 print 区别（运费计算器示例）
+- 现象：只写 def 定义函数不会立刻运行，且容易把 print 当成结果返回。
+- 结论：写 def 只是造机器；写 fee1 = calc_shipping(1) 才是启动并用变量接住 return 吐出的值（只写 print 不写 return 会得到 None，无法继续算账）。
+- 极简示例：
+def calc_shipping(weight):
+    if weight <= 1:
+        return 8
+    else:
+        return 8 + (weight - 1) * 3
+
+fee1 = calc_shipping(1)   # 吐出 8，可继续参与计算
+fee2 = calc_shipping(3)   # 吐出 14
+print(f"1公斤运费：{fee1} 元，3公斤运费：{fee2} 元")
+
+[Q2] 报错 TypeError: review_order() missing 2 required positional arguments: 'days' and 'is_vip'
+- 现象：定义函数写了 3 个参数，调用时漏传了 days 和 is_vip（例如只传了 order 或 order["amount"]）。
+- 结论：定义几个必填参数，调用时就必须按顺序用英文逗号全传进去，数量必须严格对齐。
+- 极简示例：
+order["status"] = review_order(order["amount"], order["days"], order["is_vip"])
+
+[Q3] 如何从 order 字典中取 order_id（直接取 vs .get() 安全取）
+- 现象：循环里容易多打 s 写成 orders["order_id"]，或在 f"..." 里引号冲突。
+- 结论：用单数 order，方括号直接取 order["order_id"]，防键不存在崩溃用 order.get("order_id")；放进 f"..." 时外层双引号、内层单引号。
+- 极简示例：
+oid = order["order_id"]           # 常用：直接取值
+oid_safe = order.get("order_id")  # 安全：键不存在返回 None 不报错
+print(f"订单 {order['order_id']} -> 处理结果：{order['status']}")
+
+
+--------------------------------------------------------------------
+分组二：f-string、列表与条件判断避坑（12-15 提问）
+--------------------------------------------------------------------
+
+[Q4] f"..." 拼接字典值错位、避免覆盖原字段 & print(列表) 不要套 {}
+- 现象：写成 print(f"user{'refund_count'}") 打出 userrefund_count；把风险等级写回 user["refund_count"] 覆盖了原退货次数；print({users}) 报错 TypeError: cannot use 'list' as a set element。
+- 结论：整个 字典['键'] 都要包在 {} 里并用 [] 取值；新结果存入新键 user["risk_level"] 保留原数字；直接打印列表写 print(users) 不要套花括号。
+- 极简示例：
+user["risk_level"] = check_user_risk(user["refund_count"])
+print(f"用户 {user['user_id']} | 退货 {user['refund_count']} 次 -> {user['risk_level']}")
+print(users)  # 直接打印列表，不要写成 print({users})
+
+[Q5] 报错 AttributeError: 'str' object has no attribute 'append'
+- 现象：对字符串调用 .append() 报错。
+- 结论：只有列表 [] 才有 .append()，字符串 "" 没有；检查初始化时是不是误写成了 ""，或中途被同名字符串变量覆盖。
+- 极简示例：
+manual_ids = []              # 列表必须用 [] 初始化
+manual_ids.append("TK003")   # 只有列表才能 .append()
+
+[Q6] VS Code 变灰提示「条件静态评估结果为 false」：经典 or 陷阱 & else 错改键名
+- 现象：if ticket["result"] == "自动退款" or "VIP自动退款": 导致 else 变灰永远走不到（Python 中非空字符串恒为 True）；else 中把 actual_refund 误写成 amount 会把原订单金额清零。
+- 结论：判断一个值是否等于多个候选之一，统一用 in [...]；确认 if/else 赋值的字典键名一致。
+- 极简示例：
+if ticket["result"] in ["自动退款", "VIP自动退款"]:
+    ticket["actual_refund"] = ticket["amount"] - 5
+else:
+    ticket["actual_refund"] = 0
+
+[Q7] 如何打印整个列表（3 种常用写法）
+- 现象：想快速查看或整齐排版整个列表（尤其是列表套字典）。
+- 结论：直接 print(tickets)、for 逐行打印、或用 json.dumps(..., ensure_ascii=False, indent=2) 缩进美化。
+- 极简示例：
+# 1. 一行全打出来
+print(tickets)
+
+# 2. 逐条换行打印（看字典列表最常用）
+for item in tickets:
+    print(item)
+
+# 3. 缩进美化打印（查字段 Bug 神器）
+import json
+print(json.dumps(tickets, ensure_ascii=False, indent=2))
+
+[Q8] 列表多行数据中，每行只输出其中几个字段（+ 可选按条件筛选行）
+- 现象：字典字段很多，希望多行输出但每行只展示挑出来的几个字段。
+- 结论：用 for 逐行遍历并在 print(f"...") 中只写需要的键；若只要满足条件的行，在循环里加一层 if。
+- 极简示例：
+for ticket in saved_tickets:
+    if ticket["result"] in ["高风险转人工", "待人工复核"]:
+        print(f"{ticket['ticket_id']} | {ticket['product']} | {ticket['result']}")
+
+
+--------------------------------------------------------------------
+分组三：JSON 文件读写与循环汇总避坑（12-15 提问）
+--------------------------------------------------------------------
+
+[Q9] 报错 FileNotFoundError & json.dump() 传错文件名字符串
+- 现象：写文件漏 .json（"users_risk"）但读 "users_risk.json" 导致找不到文件，或终端路径不在文件目录；以及 json.dump("users.json", f, ...) 把文件名字符串当数据写入，导致读回 len() 变成字符数。
+- 结论：读写文件名后缀必须完全一致；终端用 ls / cd 确认当前目录；json.dump(变量名, f, ...) 第一参数传数据变量（不加引号）。
+- 极简示例：
+with open("users_risk.json", "w", encoding="utf-8") as f:
+    json.dump(users, f, ensure_ascii=False, indent=2)  # 传变量 users，绝不加引号
+
+[Q10] json.load(f) 直接返回完整列表，不要建空列表白循环
+- 现象：读完 JSON 后又建 saved_tickets = [] 并 for result in saved_tickets: —— 遍历空列表一次都不会执行。
+- 结论：json.load(f) 读出来的直接就是完整的列表/字典，一步赋值即可直接拿去统计。
+- 极简示例：
+with open("week1_result.json", "r", encoding="utf-8") as f:
+    saved_tickets = json.load(f)  # 已经是完整工单列表，无需再 append 搬运
+
+[Q11] 循环结束后残留变量陷阱（只显示 TK005）& 函数 () vs 取值 []
+- 现象：循环外写 {ticket['ticket_id']} 只打印出最后一条 TK005 漏掉 TK003；以及写成 len[manual_ids] 触发 TypeError: 'builtin_function_or_method' object is not subscriptable。
+- 结论：循环结束后的汇总应打印收集好的列表 {manual_ids}；记住调用函数用圆括号 ()，列表/字典取值用方括号 []。
+- 极简示例：
+print(f"需人工介入共 {len(manual_ids)} 笔：{manual_ids}")

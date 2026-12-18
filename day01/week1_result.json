@@ -1,0 +1,52 @@
+[
+  {
+    "ticket_id": "TK001",
+    "product": "数据线",
+    "amount": 39,
+    "days": 3,
+    "is_vip": false,
+    "refund_count": 1,
+    "result": "自动退款",
+    "actual_refund": 34
+  },
+  {
+    "ticket_id": "TK002",
+    "product": "蓝牙耳机",
+    "amount": 260,
+    "days": 4,
+    "is_vip": true,
+    "refund_count": 1,
+    "result": "VIP自动退款",
+    "actual_refund": 255
+  },
+  {
+    "ticket_id": "TK003",
+    "product": "机械键盘",
+    "amount": 280,
+    "days": 2,
+    "is_vip": true,
+    "refund_count": 6,
+    "result": "高风险转人工",
+    "actual_refund": 0
+  },
+  {
+    "ticket_id": "TK004",
+    "product": "充电宝",
+    "amount": 89,
+    "days": 18,
+    "is_vip": false,
+    "refund_count": 0,
+    "result": "已驳回",
+    "actual_refund": 0
+  },
+  {
+    "ticket_id": "TK005",
+    "product": "智能手表",
+    "amount": 599,
+    "days": 5,
+    "is_vip": true,
+    "refund_count": 1,
+    "result": "待人工复核",
+    "actual_refund": 0
+  }
+]

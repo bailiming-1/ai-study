@@ -1,0 +1,22 @@
+[
+  {
+    "order_id": "ORD001",
+    "amount": 59,
+    "status": "已自动退款"
+  },
+  {
+    "order_id": "ORD002",
+    "amount": 250,
+    "status": "VIP自动退款"
+  },
+  {
+    "order_id": "ORD003",
+    "amount": 250,
+    "status": "待人工复核"
+  },
+  {
+    "order_id": "ORD004",
+    "amount": 40,
+    "status": "已驳回"
+  }
+]

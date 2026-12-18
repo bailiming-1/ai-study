@@ -1,0 +1,17 @@
+[
+  {
+    "user_id": "U001",
+    "refund_count": 1,
+    "risk_level": "正常"
+  },
+  {
+    "user_id": "U002",
+    "refund_count": 3,
+    "risk_level": "中风险"
+  },
+  {
+    "user_id": "U003",
+    "refund_count": 6,
+    "risk_level": "高风险"
+  }
+]
